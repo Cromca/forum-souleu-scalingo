@@ -1,0 +1,58 @@
+{{define "login"}}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>Se connecter</title>
+</head>
+
+<body>
+    {{template "navigation" .SignedIn}}
+    {{template "login-content" .Data}}
+</body>
+</html>
+{{end}}
+
+{{define "login-content"}}
+    <main>
+        <div class="page_menu">
+            <div class="pres">
+                <div>
+                    <h1 class="title">Connectez-vous</h1>
+                </div>
+                <div>
+                    <h4>Vous pourrez alors faire beaucoup de choses que simplement regarder...</h4>
+                </div>
+            </div>
+
+            <div class="cont_form_login">
+                <div class="form_connec">
+                    <div><h2>Connectez-vous</h2></div>
+                    <form action="/login" method="post">
+                        <div class="form-group">
+                            <label for="username">Identifiant</label>
+                            <input type="text" name="username" id="username" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Mot de passe</label>
+                            <input type="password" name="password" id="password" required>
+                        </div>
+
+                        {{if .}}
+                        <p class="indic">{{.}}</p>
+                        {{end}}
+
+                        <button class="btn" type="submit">Valider</button>
+                    </form>
+                    
+                    <p class="switch_log">Pas de compte ? <a href="/register" title="clique ici pour t'inscrire">Inscrivez-vous ici</a>.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+{{end}}

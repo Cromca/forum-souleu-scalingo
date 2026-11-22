@@ -1,0 +1,104 @@
+{{define "petanque"}}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>Pétanque · Soulèu</title>
+</head>
+
+<body>
+    {{template "navigation" .SignedIn}}
+    {{template "petanque-content" .Data}}
+</body>
+</html>
+{{end}}
+
+{{define "petanque-content"}}
+    <main>
+        <div class="page_menu">
+            <div class="pres">
+                <div>
+                    <h1 class="title">{{if .Data}}{{ (index .Data 0).Tag_c.Nom }}{{else}}Pétanque{{end}}</h1>
+                </div>
+                <div>
+                    <h4>{{if .Data}}{{ (index .Data 0).Tag_c.Description }}{{else}}Discutez de tout ce que vous voulez
+                        en rapport avec la pétanque !{{end}}</h4>
+                </div>
+                <div><a href="/fils/create" title="clique ici pour créer un nouveau fil"><button class="btn">+ fil de
+                            discussion</button></a></div>
+
+            </div>
+
+
+
+            <div class="cont_fils">
+                <div class="pagination-limit">
+                    <form method="GET" action="/fils/petanque">
+                        <label for="nbr_vis"><h2>Afficher par lot de :</h2></label>
+                        <select name="nbr_vis" id="nbr_vis" onchange="this.form.submit()">
+                            <option value="10" {{if eq .NbrVis "10" }}selected{{end}}>10 éléments (Défaut)</option>
+                            <option value="20" {{if eq .NbrVis "20" }}selected{{end}}>20 éléments</option>
+                            <option value="30" {{if eq .NbrVis "30" }}selected{{end}}>30 éléments</option>
+                            <option value="all" {{if eq .NbrVis "all" }}selected{{end}}>Tout afficher</option>
+                        </select>
+                    </form>
+                </div>
+
+                {{range .Data}}
+                <div class="fil">
+                    <div class="img_tag">
+                        <img src="/assets/img/petanque.jpg">
+                    </div>
+                    <div class="carac">
+                        <div class="title">
+                            <a href="/fil/{{.Id}}/messages" title="clique ici pour voir {{.Titre}}">
+                                <h2>{{.Titre}}</h2>
+                            </a>
+                        </div>
+                        <div class="carac_autre">
+                            <div class="nom">
+                                {{.User_c.Pseudo}}
+                            </div>
+                            <div class="action">
+                                <a href="/fil/{{.Id}}/edit" title="clique ici pour modifier ce fil">Modifier</a>
+                                <form action="/fil/{{.Id}}/delete" method="POST"
+                                    title="clique ici pour supprimer ce fil"
+                                    onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce fil ?');">
+                                    <button class="btn_sup" type="submit">Supprimer</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            <div class="pagination">
+                {{if gt .Page 0}}
+                <div class="gauche">
+                    <a href="/fils/petanque?page={{.Prev}}&nbr_vis={{.NbrVis}}">
+                        <button class="button_search" type="button"
+                            title="Clique ici pour voir les sujets précédents">Précédent</button>
+                    </a>
+                </div>
+                {{end}}
+
+                <div class="nbr">
+                    <p>Page {{.Page}}</p>
+                </div>
+
+                {{if gt .Next .Page}}
+                <div class="droite">
+                    <a href="/fils/petanque?page={{.Next}}&nbr_vis={{.NbrVis}}">
+                        <button class="button_search" type="button"
+                            title="Clique ici pour voir les sujets suivants">Suivant</button>
+                    </a>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+{{end}}

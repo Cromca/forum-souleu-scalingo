@@ -1,0 +1,30 @@
+{{define "navigation"}}
+<header class="menu">
+    <a class="logo" href="/" aria-label="Accueil Soulèu"><img src="/assets/img/logo.jpg" alt="Soulèu"></a>
+    <nav class="lien" aria-label="Discussions">
+        <div class="dropdown">
+            <button type="button" class="dropdown-btn" onclick="toggleDropdown()" aria-controls="dropdown-menu">Sujets ▾</button>
+            <div id="dropdown-menu" class="dropdown-content">
+                <a href="/fils/petanque">Pétanque</a>
+                <a href="/fils/cuisine">Cuisine</a>
+                <a href="/fils/nature">Nature</a>
+            </div>
+            <a class="dropdown-btn" href="/all">Tous les fils</a>
+        </div>
+    </nav>
+    <div class="content_search">
+        <form class="div_search" action="/search" method="get">
+            <input class="search_barre" type="search" name="query" placeholder="Titre, auteur, sujet" aria-label="Rechercher une discussion">
+            <button class="button_search" type="submit">Rechercher</button>
+        </form>
+    </div>
+    <div class="connexion">
+        {{if .}}
+        <form action="/logout" method="post"><button class="btn" type="submit">Se déconnecter</button></form>
+        {{else}}
+        <a href="/login">Se connecter</a>
+        <a class="btn" href="/register">S'inscrire</a>
+        {{end}}
+    </div>
+</header>
+{{end}}

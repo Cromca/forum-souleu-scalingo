@@ -1,0 +1,70 @@
+{{define "menu"}}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>Soulèu</title>
+</head>
+
+<body>
+    {{template "navigation" .SignedIn}}
+    {{template "menu-content" .Data}}
+</body>
+</html>
+{{end}}
+
+{{define "menu-content"}}
+
+    <main>
+        <div class="page_menu">
+            <div class="pres">
+                <div>
+                    <h1 class="title">Bienvenue sur Soulèu !</h1>
+                </div>
+                <div>
+                    <h4>Le forum qui sent bon la Provence, on discute de tout : recettes, pétanque, coins secrets...
+                    </h4>
+                </div>
+                <div><a href="/fils/create" title="clique ici pour créer un nouveau fil"><button class="btn">+ fil de discussion</button></a></div>
+            </div>
+
+            <div class="cont_fils">
+                {{range .}}
+                <div class="fil">
+                    <div class="img_tag">
+                        {{if eq .Tag_c.Id 1}}
+                        <img src="/assets/img/petanque.jpg">
+                        {{else if eq .Tag_c.Id 2}}
+                        <img src="/assets/img/cuisine.jpg">
+                        {{else}}
+                        <img src="/assets/img/nature.jpg">
+                        {{end}}
+                    </div>
+                    <div class="carac">
+                        <div class="title">
+                            <a href="/fil/{{.Id}}/messages" title="clique ici pour voir {{.Titre}}">
+                                <h2>{{.Titre}}</h2>
+                            </a>
+                        </div>
+                        <div class="carac_autre">
+                            <div class="nom">
+                                {{.User_c.Pseudo}}
+                            </div>
+                            <div class="action">
+                                <a href="/fil/{{.Id}}/edit" title="clique ici pour modifier ce fil">Modifier</a>
+                                <form action="/fil/{{.Id}}/delete" method="POST" title="clique ici pour supprimer ce fil" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce fil ?');">
+                                    <button class="btn_sup" type="submit" >Supprimer</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+{{end}}

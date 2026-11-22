@@ -1,0 +1,22 @@
+{{define "dashboard"}}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>Administration · Soulèu</title>
+</head>
+<body>
+    {{template "navigation" .SignedIn}}
+    <main class="page_menu">
+        <div class="pres">
+            <h1 class="title">Administration</h1>
+            <a class="btn" href="/all">Consulter les discussions</a>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+    
+</body>
+</html>
+{{end}}

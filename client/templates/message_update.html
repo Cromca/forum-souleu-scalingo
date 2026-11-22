@@ -1,0 +1,59 @@
+{{define "message_update"}}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>Modifier un message</title>
+</head>
+
+<body>
+    {{template "navigation" .SignedIn}}
+    {{template "message_update-content" .Data}}
+</body>
+</html>
+{{end}}
+
+{{define "message_update-content"}}
+
+    <main>
+        <div class="page_menu">
+            <div class="pres">
+                <div>
+                    <h1 class="title">Modification d'un message</h1>
+                </div>
+                <div>
+                    <h4>Quelque chose ne convient pas, changez-le !</h4>
+                </div>
+            </div>
+
+            <div class="cont_form_login">
+                <div class="form_connec">
+                    <div>
+                        <h2>Modifier votre message</h2>
+                    </div>
+                    <form action="/message/update" method="POST">
+
+                        <input type="hidden" name="message_id" value="{{ .MessageId }}">
+                        <input type="hidden" name="fil_id" value="{{ .IdFil }}">
+
+                        <div class="form-group">
+                            <label for="contenu">Votre message :</label>
+                            <textarea name="contenu" id="contenu" rows="6" required
+                                placeholder="Écrivez votre message ici...">{{ .ContenuActuel }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn">
+                            Enregistrer les modifications
+                        </button>
+
+                        <p class="switch_log"><a href="/fil/{{ .IdFil }}/messages" title="Annuler la modification">Annuler</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+{{end}}

@@ -1,0 +1,59 @@
+{{define "register"}}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/menu.css">
+    <title>S'inscrire</title>
+</head>
+
+<body>
+    {{template "navigation" .SignedIn}}
+    {{template "register-content" .Data}}
+</body>
+</html>
+{{end}}
+
+{{define "register-content"}}
+    <main>
+        <div class="page_menu">
+            <div class="pres">
+                <div>
+                    <h1 class="title">Inscrivez-vous</h1>
+                </div>
+                <div>
+                    <h4>Vous pourrez ensuite vous connecter</h4>
+                </div>
+            </div>
+
+            <div class="cont_form_login">
+                <div class="form_inscrip">
+                    <div><h2>Créez votre compte</h2></div>
+                    <form action="/register" method="POST">
+                        <div class="form-group">
+                            <label for="pseudo">Pseudo</label>
+                            <input type="text" name="pseudo" id="pseudo" required placeholder="Votre pseudo">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Adresse Email</label>
+                            <input type="email" name="email" id="email" required placeholder="exemple@mail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Mot de passe</label>
+                            <input type="password" name="password" id="password" required placeholder="********">
+                            <div class="ital">
+                                *Minimum 12 caractères, une majuscule et un caractère spécial.
+                            </div>
+                        </div>
+                        {{if .}}<p class="indic" role="alert">{{.}}</p>{{end}}
+                        <button type="submit" class="btn">S'inscrire</button>
+                    </form>
+                    <p style="margin-top: 15px;">Déjà un compte ? <a href="/login" title="clique ici pour te connecter">Connectez-vous ici</a>.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="/assets/js/script.js"></script>
+{{end}}

@@ -44,7 +44,7 @@ go test -count=1 ./...
 
 ## Reproduire le déploiement
 
-La version du forum validée en production est [`602c2e3`](https://github.com/Cromca/forum-souleu-scalingo/commit/602c2e3983e9d9232dc0edd390ee8c7089459f47). Le déploiement Scalingo `432c192d` a réussi en 36 secondes. Le TP utilise la région Paris standard `osc-fr1`, le buildpack Go, un conteneur S et un addon MySQL Starter 512. Pour le reproduire dans un nouvel environnement, choisir un nom disponible et vérifier le budget avant de provisionner les ressources.
+La révision [`2653516`](https://github.com/Cromca/forum-souleu-scalingo/commit/26535162ae30c1c2c9e23938bb70e61e0e6180f3) a validé le déploiement automatique en production. Le TP utilise la région Paris standard `osc-fr1`, le buildpack Go, un conteneur S et un addon MySQL Starter 512. Pour le reproduire dans un nouvel environnement, choisir un nom disponible et vérifier le budget avant de provisionner les ressources.
 
 ```sh
 APP=nom-disponible
@@ -54,7 +54,7 @@ scalingo --app "$APP" scale web:1:S
 scalingo --app "$APP" force-https --enable
 ```
 
-Dans **Environment**, définir `JWT_SECRET` avec une valeur aléatoire et `COOKIE_SECURE=true`. L’addon fournit l’URL MySQL. Attendre que `scalingo --app "$APP" addons` affiche `running`. Depuis la racine, déployer le commit vérifié de `main`. Les commandes suivantes reproduisent la méthode par archive testée pendant la préparation. Sur le poste autorisé, la commande de publication décrite plus bas utilise directement Git.
+Dans **Environment**, définir `JWT_SECRET` avec une valeur aléatoire et `COOKIE_SECURE=true`. L’addon fournit l’URL MySQL. Attendre que `scalingo --app "$APP" addons` affiche `running`. Pour les déploiements depuis GitHub, configurer l’Auto Deploy décrit ci-dessous. Pour reproduire une publication par archive, se placer sur la révision à déployer et exécuter les commandes suivantes.
 
 ```sh
 git archive --format=tar.gz --prefix=forum/ -o forum.tar.gz HEAD
@@ -70,13 +70,13 @@ La [GitHub Action](.github/workflows/ci.yml) contrôle le formatage, exécute `g
 
 **Contrôle rouge / vert.** La [PR de vérification](https://github.com/Cromca/forum-souleu-scalingo/pull/1) a proposé un test de régression pour le processus `postdeploy`. Une erreur de compilation a [fait échouer le contrôle](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45017488340). La correction a [passé le même contrôle](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45017582650) avant la fusion.
 
-**État de la liaison au 22 novembre.** Scalingo est associé à l’identité GitHub `quentinfue`, qui ne peut pas administrer ce dépôt privé de `Cromca`. La tentative de liaison a renvoyé « repository has not been found ». La CI est active. Les essais de préparation ont été déployés par archive avec la CLI Scalingo. La version du rendu a été publiée par Git après réussite de la CI. Le déploiement automatique natif reste à activer.
+**Auto Deploy sur `main`.** La configuration de Soulèu lie le dépôt GitHub privé `Cromca/forum-souleu-scalingo` à cette application. Un push de code ou une fusion sur `main` lance GitHub Actions. Scalingo attend la réussite des contrôles avant de construire la révision et d’exécuter `postdeploy`. Le compte qui a établi la liaison est collaborateur du seul forum. Les Review Apps automatiques sont désactivées. [Intégration GitHub](https://doc.scalingo.com/platform/deployment/deploy-with-github) · [Attente des contrôles CI](https://doc.scalingo.com/platform/app/scm-integration)
 
-**Publier depuis le poste de développement.** Le [script de publication](scripts/publier.ps1) utilise PowerShell 7.2+, Git, GitHub CLI connecté au dépôt et la clé SSH locale déjà enregistrée auprès de Scalingo. Depuis la racine du clone sur `main`, exécuter `pwsh -File scripts/publier.ps1`. La commande pousse les commits sur GitHub, attend le résultat de la CI pour la révision exacte, vérifie que `main` pointe toujours dessus, puis exécute le push Git vers Soulèu et contrôle `/health`. Les changements exclusivement documentaires sont traités à part. L’option `-VerifierSeulement` permet de contrôler l’état sans publier. La clé reste sur le poste.
+Pour reproduire cette configuration, utiliser un compte Scalingo autorisé sur l’application et associé au propriétaire du dépôt dans **Account → SCM Integrations**. Dans **Deploy → Configuration → GitHub**, choisir **Link repo**, le dépôt, la branche `main` et **Enable automatic deploys**. Pour vérifier la configuration, exécuter `scalingo --region osc-fr1 --app "$APP" integration-link`, puis comparer le SHA du dernier déploiement avec le commit de fusion sur GitHub.
 
-Cette commande a servi à publier la [correction de la recherche et des tris](https://github.com/Cromca/forum-souleu-scalingo/pull/2), après la [réussite de la CI du commit fusionné](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45019765018). Un push effectué ailleurs déclenche la CI, puis attend une publication depuis le poste autorisé.
+**Vérification du 22 novembre 2026.** La [PR nº 3](https://github.com/Cromca/forum-souleu-scalingo/pull/3) teste la route publique `/health` avec MySQL disponible (200), puis avec le pool de test fermé (503). Une constante Go inconnue a [fait échouer la CI](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45020536991). Cette révision est restée hors de production. Après correction, la [CI de la PR](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45020729649) puis la [CI de la fusion sur main](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45021173128) ont réussi. À 13 h 14 min 38 s (Paris), Scalingo a lancé le déploiement `24cab65a` avec l’identité `scalingo-platform-scm`, sur le SHA de fusion `2653516`. Il a réussi en **32 secondes**. La route de santé et le fil de démonstration ont renvoyé HTTP 200.
 
-Pour activer l’intégration native, le compte GitHub associé dans **Account → SCM Integrations** doit administrer le dépôt. Dans **Deploy → Configuration**, sélectionner `Cromca/forum-souleu-scalingo`, branche `main`, puis **Auto Deploy**. Avec la CLI, la commande équivalente est `scalingo --app forum-souleu-fuentes integration-link-create --branch main --auto-deploy https://github.com/Cromca/forum-souleu-scalingo`. Relire `integration-link` et contrôler le SHA après la première fusion verte. [Déploiement GitHub](https://doc.scalingo.com/platform/deployment/deploy-with-github) · [Attente de la CI](https://doc.scalingo.com/platform/app/scm-integration)
+Pendant la mise au point, le [script PowerShell](scripts/publier.ps1) a servi à publier la [correction de la recherche et des tris](https://github.com/Cromca/forum-souleu-scalingo/pull/2) après la [CI de la révision fusionnée](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45019765018). Les publications courantes passent désormais par l’intégration native.
 
 ## En cas de panne
 

@@ -115,6 +115,21 @@ func TestForumHTTPAuthorAndAdminPermissions(t *testing.T) {
 	}
 	message := map[string]string{"contenu": "Integration message"}
 	request(http.MethodPost, path+"/messages", tokens["author"], message, http.StatusCreated)
+	request(http.MethodPost, path+"/messages", tokens["author"], map[string]string{"contenu": "Second message"}, http.StatusCreated)
+	if _, err := db.ExecContext(ctx, "UPDATE messages SET date_publication = '2026-01-01 12:00:00' WHERE fk_fil = ?", threadID); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ tri, premier string }{
+		{"recent", "Second message"},
+		{"chronologique", "Integration message"},
+		{"popularite", "Integration message"},
+	} {
+		result := request(http.MethodGet, path+"/messages?tri="+tc.tri, "", nil, http.StatusOK)
+		var messages []struct{ Contenu string }
+		if err := json.Unmarshal(result, &messages); err != nil || len(messages) != 2 || messages[0].Contenu != tc.premier {
+			t.Errorf("tri %s incohérent pour deux messages publiés à la même seconde", tc.tri)
+		}
+	}
 	adminPath := fmt.Sprintf("/api/dashboard/fil/%d", threadID)
 	request(http.MethodPut, adminPath, tokens["author"], map[string]string{"statut": "fermé"}, http.StatusForbidden)
 	request(http.MethodPut, adminPath, tokens["admin"], map[string]string{"statut": "fermé"}, http.StatusOK)

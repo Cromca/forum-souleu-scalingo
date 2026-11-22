@@ -1,0 +1,31 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Go build outputs and test reports
+bin/
+*.exe
+*.exe~
+*.test
+*.out
+coverage/
+/souleu
+
+# Local data, logs and exports
+*.log
+*.sql.gz
+backups/
+tmp/
+outputs/
+
+# Tooling and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+dist/
+__pycache__/
+.venv/

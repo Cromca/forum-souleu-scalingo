@@ -20,7 +20,7 @@ func TestDatabaseCommandsWithoutWebEnvironment(t *testing.T) {
 	} {
 		t.Run(tc.command, func(t *testing.T) {
 			t.Setenv("PORT", tc.port)
-			if err := runn([]string{tc.command}); err != nil {
+			if err := run([]string{tc.command}); err != nil {
 				t.Fatalf("%s sans configuration HTTP : %v", tc.command, err)
 			}
 		})

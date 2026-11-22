@@ -24,7 +24,7 @@
         <div class="page_menu">
             <div class="pres">
                 <div>
-                    <h1 class="title">Résulat(s) de votre recherche</h1>
+                    <h1 class="title">Résultats de votre recherche</h1>
                 </div>
                 <div>
                     <h4>Voici les résultats de votre recherche. Les résultats portent uniquement sur le titre des
@@ -37,6 +37,7 @@
             <div class="cont_fils">
                 <div class="pagination-limit">
                     <form method="GET" action="/search">
+                        <input type="hidden" name="query" value="{{.Query}}">
                         <label for="nbr_vis"><h2>Afficher par lot de :</h2></label>
                         <select name="nbr_vis" id="nbr_vis" onchange="this.form.submit()">
                             <option value="10" {{if eq .NbrVis "10" }}selected{{end}}>10 éléments (Défaut)</option>
@@ -84,7 +85,7 @@
             <div class="pagination">
                 {{if gt .Page 0}}
                 <div class="gauche">
-                    <a href="/all?page={{.Prev}}&nbr_vis={{.NbrVis}}">
+                    <a href="/search?page={{.Prev}}&amp;nbr_vis={{.NbrVis}}&amp;query={{.Query}}">
                         <button class="button_search" type="button"
                             title="Clique ici pour voir les sujets précédents">Précédent</button>
                     </a>
@@ -97,7 +98,7 @@
 
                 {{if gt .Next .Page}}
                 <div class="droite">
-                    <a href="/all?page={{.Next}}&nbr_vis={{.NbrVis}}">
+                    <a href="/search?page={{.Next}}&amp;nbr_vis={{.NbrVis}}&amp;query={{.Query}}">
                         <button class="button_search" type="button"
                             title="Clique ici pour voir les sujets suivants">Suivant</button>
                     </a>

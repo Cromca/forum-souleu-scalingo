@@ -46,5 +46,5 @@ func TestPublicHealthReflectsMySQLAvailability(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	check(http.StatusServiceUnavailble, "error", "unavailable")
+	check(http.StatusServiceUnavailable, "error", "unavailable")
 }

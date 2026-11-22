@@ -20,6 +20,8 @@ Avec Go 1.25 et MySQL 8.4, exécuter les commandes à la racine du dépôt. Dock
 
 Le fichier `.env` est facultatif. Définir les variables dans le terminal permet de lancer les mêmes commandes. Pour exécuter les tests d’intégration, réserver une base distincte et affecter son URL à `TEST_MYSQL_URL`.
 
+Le 22 novembre 2026, sur Windows, `go run .` a démarré avec les variables du terminal, une base MySQL locale et aucun fichier `.env`. L’accueil et `/health` ont tous les deux répondu HTTP 200.
+
 ```sh
 gofmt -l .
 go vet ./...
@@ -42,7 +44,7 @@ go test -count=1 ./...
 
 ## Reproduire le déploiement
 
-La version applicative du dépôt de rendu validée en ligne est [`fbca1dc`](https://github.com/Cromca/forum-souleu-scalingo/commit/fbca1dc3ed6ecbe2d68e5d74b6e5849055e04317). Le déploiement du TP utilise la région Paris standard `osc-fr1`, le buildpack Go, un conteneur S et un addon MySQL Starter 512. Pour le reproduire dans un nouvel environnement, choisir un nom disponible et vérifier le budget avant de provisionner les ressources.
+La version du forum validée en production est [`602c2e3`](https://github.com/Cromca/forum-souleu-scalingo/commit/602c2e3983e9d9232dc0edd390ee8c7089459f47). Le déploiement Scalingo `432c192d` a réussi en 36 secondes. Le TP utilise la région Paris standard `osc-fr1`, le buildpack Go, un conteneur S et un addon MySQL Starter 512. Pour le reproduire dans un nouvel environnement, choisir un nom disponible et vérifier le budget avant de provisionner les ressources.
 
 ```sh
 APP=nom-disponible
@@ -72,7 +74,7 @@ La [GitHub Action](.github/workflows/ci.yml) contrôle le formatage, exécute `g
 
 **Publier depuis le poste de développement.** Le [script de publication](scripts/publier.ps1) utilise PowerShell 7.2+, Git, GitHub CLI connecté au dépôt et la clé SSH locale déjà enregistrée auprès de Scalingo. Depuis la racine du clone sur `main`, exécuter `pwsh -File scripts/publier.ps1`. La commande pousse les commits sur GitHub, attend le résultat de la CI pour la révision exacte, vérifie que `main` pointe toujours dessus, puis exécute le push Git vers Soulèu et contrôle `/health`. Les changements exclusivement documentaires sont traités à part. L’option `-VerifierSeulement` permet de contrôler l’état sans publier. La clé reste sur le poste.
 
-Cette commande a servi à publier la révision du rendu indiquée plus haut. Un push effectué ailleurs déclenche la CI, puis attend une publication depuis le poste autorisé.
+Cette commande a servi à publier la [correction de la recherche et des tris](https://github.com/Cromca/forum-souleu-scalingo/pull/2), après la [réussite de la CI du commit fusionné](https://github.com/Cromca/forum-souleu-scalingo/actions/runs/45019765018). Un push effectué ailleurs déclenche la CI, puis attend une publication depuis le poste autorisé.
 
 Pour activer l’intégration native, le compte GitHub associé dans **Account → SCM Integrations** doit administrer le dépôt. Dans **Deploy → Configuration**, sélectionner `Cromca/forum-souleu-scalingo`, branche `main`, puis **Auto Deploy**. Avec la CLI, la commande équivalente est `scalingo --app forum-souleu-fuentes integration-link-create --branch main --auto-deploy https://github.com/Cromca/forum-souleu-scalingo`. Relire `integration-link` et contrôler le SHA après la première fusion verte. [Déploiement GitHub](https://doc.scalingo.com/platform/deployment/deploy-with-github) · [Attente de la CI](https://doc.scalingo.com/platform/app/scm-integration)
 
@@ -87,6 +89,8 @@ scalingo --app "$APP" stats
 ```
 
 **Incident observé.** Le premier build a réussi et le serveur a démarré, mais le déploiement `1560acd` a fini en `hook-error`. Dans les logs du processus `postdeploy`, `souleu seed` rejetait `PORT`. Ce processus ponctuel n’ouvre aucun port. La validation de `PORT` a été déplacée dans la branche de démarrage web. Le déploiement `0165503` a ensuite réussi et `/health` a confirmé la connexion à MySQL.
+
+**Erreur provoquée en production.** Le 22 novembre à 12 h 37 min 32 s (Paris), une requête `GET /page-inconnue-controle-tp` a affiché la page 404 du forum. Le journal web a enregistré le chemin, le code 404 et une durée de 25,886 µs. À 12 h 38 min 40 s, la requête corrigée `GET /fil/1/messages` a renvoyé 200 en 3,797 ms. Le journal permet ici de remonter à une mauvaise URL, sans redémarrer l’application.
 
 **Retour à une version saine.** Identifier le SHA d’une version réussie dans `deployments`, puis redéployer l’archive de cette révision. Pour un rollback de code, vérifier d’abord que la version choisie sait lire le schéma en place. [Rollback Scalingo](https://doc.scalingo.com/platform/app/rollback)
 
@@ -114,12 +118,22 @@ Le 22 novembre à 12 h 07 (Paris), la sauvegarde manuelle Scalingo `6b02ccfc99c3
 
 Le 22 novembre 2026, la recette publique a confirmé la redirection HTTP **301** vers HTTPS, l’accueil et sa feuille de style, la page **404** et `/health` **200** avec `database=ok`. Un compte de recette s’est inscrit puis connecté, a ouvert un sujet, y a répondu et s’est déconnecté. Le cookie renvoyé par le serveur avait bien `Secure`, `HttpOnly`, `SameSite=Lax` et une durée de 900 secondes. Après déconnexion, le sujet restait lisible et le formulaire de création renvoyait vers la connexion. [Discussion de recette](https://forum-souleu-fuentes.osc-fr1.scalingo.io/fil/1/messages)
 
+Depuis la console MySQL de l’addon, un `SELECT COUNT(*) FROM users WHERE pseudo = …` sur le pseudo du compte inscrit en ligne a renvoyé **1**. Le fil de démonstration et son message ont aussi été relus après le rollback et après la restauration de la sauvegarde.
+
+La dernière recette de la version `602c2e3` a validé **23 contrôles en production**. Sur onze sujets temporaires, la recherche a retrouvé un titre sans tenir compte de la casse ni des accents, un auteur et une catégorie. Une recherche sans correspondance a affiché une liste vide. La première page contenait dix résultats et la seconde le onzième, sans doublon. Les liens de pagination et le formulaire de choix du nombre de résultats ont conservé le terme recherché. Les listes Pétanque, Cuisine et Nature ont reflété les changements de catégorie.
+
+Avec onze réponses, le tri récent a inversé exactement l’ordre chronologique, y compris sur deux pages. Un vote positif a placé la réponse en tête du tri par popularité, un vote négatif l’a placée en dernière position, puis un second clic a annulé ce vote. Les compteurs ont successivement affiché `0/0 → 1/0 → 0/1 → 0/0`. Après suppression des onze sujets et de leurs réponses, leurs URL ont toutes renvoyé 404. Le fil de démonstration et son message restaient accessibles.
+
 | Ressource en région standard | Quantité | Estimation pour 30 jours HT |
 | --- | ---: | ---: |
 | Conteneur S, 256 Mio | 1 | 7,20 € |
 | MySQL Starter 512 | 1 | 7,20 € |
 | **Total avant voucher** | | **14,40 €** |
 
-Le relevé `scalingo stats` du 22 novembre indiquait **14 Mio sur 256 Mio**, un maximum de **18 Mio**, et **1 % de CPU** après la recette. Il s’agit d’une mesure ponctuelle en faible charge. La consommation en euros se lit dans **Billing → Consumption** par application et période. Le rapport disponible le 22 novembre couvre le 1ᵉʳ au 21 novembre inclus. L’application a été créée le 22 et son montant réel n’y figure pas encore. Le titulaire du compte a confirmé l’activation du voucher Ynov. La comparaison en euros pourra être faite après la mise à jour quotidienne du rapport. [Tarifs Scalingo](https://scalingo.com/pricing) · [Tarifs MySQL](https://scalingo.com/databases/mysql) · [Suivi de consommation](https://doc.scalingo.com/platform/billing/consumption-reports)
+Le relevé `scalingo stats` du 22 novembre indiquait **14 Mio sur 256 Mio**, un maximum de **18 Mio** et **1 % de CPU** après la recette. Ces mesures correspondent à une faible charge.
+
+**Coût réel relevé le 22 novembre 2026 à 12 h 40 (Paris).** Pour les 41 premières minutes de fonctionnement, le service de facturation Scalingo attribue **0,01 € HT** au conteneur web et **0,01 € HT** à MySQL. Les processus ponctuels (7 minutes de `postdeploy` en taille M et 2 minutes en taille S) figurent à 0,00 € après arrondi sur leurs lignes. Le total provisoire du forum est donc de **0,02 € HT avant voucher**, sans surcoût disque.
+
+À durée comparable, l’estimation de 14,40 € pour 30 jours représente 0,02 € par heure, soit environ 0,014 € pour 41 minutes de web et de base. Les processus ponctuels et l’arrondi par ligne expliquent le passage à 0,02 € sur le relevé. Le montant du mois complet dépendra de la durée d’utilisation. Le titulaire du compte a confirmé l’activation du voucher Ynov. [Tarifs Scalingo](https://scalingo.com/pricing) · [Tarifs MySQL](https://scalingo.com/databases/mysql) · [Suivi de consommation](https://doc.scalingo.com/platform/billing/consumption-reports)
 
 Le [support de cours Ynov](https://moodle.learn.ynov.com/mod/folder/view.php?id=412508) traite de la terminaison HTTPS (p. 19), des tests en CI (p. 27), des métriques, de `/health` et du rollback (p. 30–32). Les [références Scalingo fournies en séance](https://moodle.learn.ynov.com/mod/resource/view.php?id=528840) complètent le sujet spécifique au forum.

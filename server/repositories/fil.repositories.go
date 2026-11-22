@@ -40,7 +40,7 @@ func (r *FilRepository) CreateFil(fil models.Fil) (int, error) {
 func (r *FilRepository) ReadAll() ([]models.Fil, error) {
 	var listFils []models.Fil
 
-	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie') FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé';")
+	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie') FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' ORDER BY f.id ASC;")
 
 	if sqlErr != nil {
 		return listFils, fmt.Errorf("Erreur récupération fil - Erreur: \n\t %s", sqlErr.Error())
@@ -95,17 +95,11 @@ func (r *FilRepository) FilByIdMessages(idFil int, tri string) ([]models.Message
 	`
 	switch tri {
 	case "popularite":
-
-		query += "ORDER BY score_popularite DESC, m.date_publication ASC;"
-
+		query += "ORDER BY score_popularite DESC, m.date_publication ASC, m.id ASC;"
 	case "recent":
-		query += "ORDER BY m.date_publication DESC;"
-
-	case "chronologique":
-		query += "ORDER BY m.date_publication ASC;"
-
+		query += "ORDER BY m.date_publication DESC, m.id DESC;"
 	default:
-		query += "ORDER BY m.date_publication ASC;"
+		query += "ORDER BY m.date_publication ASC, m.id ASC;"
 	}
 
 	sqlResult, sqlErr := r.db.Query(query, idFil)
@@ -162,7 +156,7 @@ func (r *FilRepository) CreateMessageFil(message models.Message) (int, error) {
 func (r *FilRepository) FilsPetanque() ([]models.Fil, error) {
 	var listFils []models.Fil
 
-	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 1;")
+	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 1 ORDER BY f.id ASC;")
 
 	if sqlErr != nil {
 		return listFils, fmt.Errorf("Erreur récupération fil - Erreur: \n\t %s", sqlErr.Error())
@@ -183,7 +177,7 @@ func (r *FilRepository) FilsPetanque() ([]models.Fil, error) {
 func (r *FilRepository) FilsCuisine() ([]models.Fil, error) {
 	var listFils []models.Fil
 
-	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 2;")
+	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 2 ORDER BY f.id ASC;")
 
 	if sqlErr != nil {
 		return listFils, fmt.Errorf("Erreur récupération fil - Erreur: \n\t %s", sqlErr.Error())
@@ -204,7 +198,7 @@ func (r *FilRepository) FilsCuisine() ([]models.Fil, error) {
 func (r *FilRepository) FilsNature() ([]models.Fil, error) {
 	var listFils []models.Fil
 
-	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 3;")
+	sqlResult, sqlErr := r.db.Query("SELECT f.id, f.titre, f.statut, f.score, COALESCE(u.pseudo, 'Utilisateur supprimé'), COALESCE(t.id, 0), COALESCE(t.nom, 'Sans catégorie'), t.description FROM fils f LEFT JOIN users u ON f.fk_user = u.id LEFT JOIN tags t ON f.fk_tag = t.id WHERE f.statut != 'archivé' AND t.id = 3 ORDER BY f.id ASC;")
 
 	if sqlErr != nil {
 		return listFils, fmt.Errorf("Erreur récupération fil - Erreur: \n\t %s", sqlErr.Error())
